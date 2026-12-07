@@ -1,0 +1,106 @@
+{
+  "split": "val",
+  "weights": "runs/S_only/weights/best.pt",
+  "imgsz": 640,
+  "mAP50": 0.0354,
+  "mAP50_95": 0.0223,
+  "precision": 0.0728,
+  "recall": 0.0448,
+  "speed_ms_per_img": {
+    "preprocess": 0.18,
+    "inference": 3.97,
+    "loss": 0.0,
+    "postprocess": 1.65
+  },
+  "evaluated_at": "2026-12-03T20:34:22",
+  "hardware": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.12.10",
+    "cpu": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_mem_gb": 8.0,
+    "ultralytics": "8.4.226"
+  },
+  "per_class": [
+    {
+      "class": "pedestrian",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class": "people",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class": "bicycle",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class": "car",
+      "precision": 0.4958,
+      "recall": 0.3321,
+      "mAP50": 0.3214,
+      "mAP50_95": 0.2013
+    },
+    {
+      "class": "van",
+      "precision": 0.1863,
+      "recall": 0.0147,
+      "mAP50": 0.0191,
+      "mAP50_95": 0.0137
+    },
+    {
+      "class": "truck",
+      "precision": 0.0459,
+      "recall": 0.1013,
+      "mAP50": 0.0137,
+      "mAP50_95": 0.0084
+    },
+    {
+      "class": "tricycle",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class": "awning-tricycle",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class": "bus",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    },
+    {
+      "class": "motor",
+      "precision": 0.0,
+      "recall": 0.0,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0
+    }
+  ],
+  "model": "yolo11s.pt",
+  "epochs": 50,
+  "epochs_completed": 50,
+  "batch": 16,
+  "fraction": 1.0,
+  "seed": 0,
+  "train_time_min": 41.7,
+  "train_dir": "runs/S_only"
+}

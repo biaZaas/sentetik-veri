@@ -1,0 +1,106 @@
+{
+  "split": "val",
+  "weights": "runs/C_10/weights/best.pt",
+  "imgsz": 640,
+  "mAP50": 0.2682,
+  "mAP50_95": 0.1527,
+  "precision": 0.3807,
+  "recall": 0.3011,
+  "speed_ms_per_img": {
+    "preprocess": 0.18,
+    "inference": 4.08,
+    "loss": 0.0,
+    "postprocess": 1.86
+  },
+  "evaluated_at": "2026-12-04T00:07:53",
+  "hardware": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.12.10",
+    "cpu": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_mem_gb": 8.0,
+    "ultralytics": "8.4.226"
+  },
+  "per_class": [
+    {
+      "class": "pedestrian",
+      "precision": 0.4555,
+      "recall": 0.3244,
+      "mAP50": 0.2997,
+      "mAP50_95": 0.1253
+    },
+    {
+      "class": "people",
+      "precision": 0.4493,
+      "recall": 0.2037,
+      "mAP50": 0.1963,
+      "mAP50_95": 0.062
+    },
+    {
+      "class": "bicycle",
+      "precision": 0.1399,
+      "recall": 0.0816,
+      "mAP50": 0.0486,
+      "mAP50_95": 0.0189
+    },
+    {
+      "class": "car",
+      "precision": 0.5932,
+      "recall": 0.748,
+      "mAP50": 0.7119,
+      "mAP50_95": 0.4746
+    },
+    {
+      "class": "van",
+      "precision": 0.4024,
+      "recall": 0.3575,
+      "mAP50": 0.3227,
+      "mAP50_95": 0.2165
+    },
+    {
+      "class": "truck",
+      "precision": 0.3359,
+      "recall": 0.2773,
+      "mAP50": 0.2285,
+      "mAP50_95": 0.1496
+    },
+    {
+      "class": "tricycle",
+      "precision": 0.322,
+      "recall": 0.2115,
+      "mAP50": 0.1571,
+      "mAP50_95": 0.0852
+    },
+    {
+      "class": "awning-tricycle",
+      "precision": 0.212,
+      "recall": 0.1184,
+      "mAP50": 0.0753,
+      "mAP50_95": 0.0477
+    },
+    {
+      "class": "bus",
+      "precision": 0.477,
+      "recall": 0.3426,
+      "mAP50": 0.3392,
+      "mAP50_95": 0.2339
+    },
+    {
+      "class": "motor",
+      "precision": 0.4203,
+      "recall": 0.3464,
+      "mAP50": 0.303,
+      "mAP50_95": 0.1136
+    }
+  ],
+  "model": "runs\\S_only\\weights\\best.pt",
+  "epochs": 50,
+  "epochs_completed": 50,
+  "batch": 16,
+  "fraction": 1.0,
+  "seed": 0,
+  "train_time_min": 21.2,
+  "train_dir": "runs/C_10"
+}

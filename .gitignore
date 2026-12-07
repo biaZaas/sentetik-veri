@@ -1,0 +1,20 @@
+# Büyük / yeniden üretilebilir dosyalar
+datasets/
+runs/
+tools/
+logs/
+*.pt
+__pycache__/
+
+# Mutlak yol içeren, çalışma anında üretilen dosyalar
+configs/
+splits/
+
+# 3B modeller: README'deki kaynaklardan indirilir (lisanslar orada)
+assets3d/
+build/
+
+.venv/
+data/raw/
+.handoff/
+AGENTS.md
