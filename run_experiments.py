@@ -14,6 +14,11 @@ Deneyler (hepsi: yolo11s COCO ağırlıklarından, 640 px, batch 16, seed 0, ayn
 Kullanım:
     python run_experiments.py --only A_10 B_10 --epochs-10 50
     python run_experiments.py                 # hepsi (sonucu olanlar atlanır)
+    python run_experiments.py --only A_10 B_10 --seed 1   # tekrar: results/A_10_seed1, B_10_seed1
+
+--seed yalnızca eğitim tohumunu (ağırlık başlatma, augmentasyon, veri sırası) değiştirir; %10'luk
+gerçek alt küme her zaman seed 0 ile seçilen aynı görüntülerdir. Böylece seed'ler arasındaki fark
+yalnızca eğitim rastgeleliğini gösterir. seed 0 dışındaki çalıştırmalar <deney>_seed<N> adıyla kaydedilir.
 """
 from __future__ import annotations
 
@@ -77,15 +82,16 @@ def main():
     for name in (args.only or list(exps)):  # --only verilen sırayla çalışır
         train, epochs, *init = exps[name]
         model = init[0] if init else args.model
-        if (HERE / "results" / name / "metrics.json").exists():
-            print(f"[{name}] sonuç var, atlanıyor")
+        run = name if args.seed == 0 else f"{name}_seed{args.seed}"  # eski sonuçların üzerine yazılmaz
+        if (HERE / "results" / run / "metrics.json").exists():
+            print(f"[{run}] sonuç var, atlanıyor")
             continue
         yaml = write_dataset_yaml(REAL_ROOT, HERE / "configs" / f"{name}.yaml", train=train)
-        print(f"[{name}] train={train} epochs={epochs}", flush=True)
-        s = train_and_evaluate(model, yaml, epochs, args.imgsz, args.batch, args.device, name,
+        print(f"[{run}] train={train} epochs={epochs} seed={args.seed}", flush=True)
+        s = train_and_evaluate(model, yaml, epochs, args.imgsz, args.batch, args.device, run,
                                workers=args.workers, seed=args.seed, patience=1000,
                                project=HERE / "runs", results_dir=HERE / "results")
-        print(f"[{name}] ÖLÇÜLEN val mAP50={s['mAP50']:.4f} mAP50-95={s['mAP50_95']:.4f}", flush=True)
+        print(f"[{run}] ÖLÇÜLEN val mAP50={s['mAP50']:.4f} mAP50-95={s['mAP50_95']:.4f}", flush=True)
 
 
 if __name__ == "__main__":

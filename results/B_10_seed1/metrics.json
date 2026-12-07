@@ -1,0 +1,107 @@
+{
+  "split": "val",
+  "weights": "runs/B_10_seed1/weights/best.pt",
+  "imgsz": 640,
+  "mAP50": 0.2654,
+  "mAP50_95": 0.1497,
+  "precision": 0.3909,
+  "recall": 0.3005,
+  "speed_ms_per_img": {
+    "preprocess": 0.15,
+    "inference": 3.88,
+    "loss": 0.0,
+    "postprocess": 1.7
+  },
+  "evaluated_at": "2026-12-07T16:57:46",
+  "hardware": {
+    "os": "Windows 11 (10.0.26300)",
+    "python": "3.12.10",
+    "cpu": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_mem_gb": 8.0,
+    "ultralytics": "8.4.226"
+  },
+  "per_class": [
+    {
+      "class": "pedestrian",
+      "precision": 0.4602,
+      "recall": 0.3312,
+      "mAP50": 0.3073,
+      "mAP50_95": 0.1279
+    },
+    {
+      "class": "people",
+      "precision": 0.4239,
+      "recall": 0.2279,
+      "mAP50": 0.2006,
+      "mAP50_95": 0.0677
+    },
+    {
+      "class": "bicycle",
+      "precision": 0.1813,
+      "recall": 0.1235,
+      "mAP50": 0.0694,
+      "mAP50_95": 0.024
+    },
+    {
+      "class": "car",
+      "precision": 0.588,
+      "recall": 0.7403,
+      "mAP50": 0.7021,
+      "mAP50_95": 0.4628
+    },
+    {
+      "class": "van",
+      "precision": 0.476,
+      "recall": 0.3036,
+      "mAP50": 0.3017,
+      "mAP50_95": 0.2049
+    },
+    {
+      "class": "truck",
+      "precision": 0.3654,
+      "recall": 0.2627,
+      "mAP50": 0.2223,
+      "mAP50_95": 0.1463
+    },
+    {
+      "class": "tricycle",
+      "precision": 0.2914,
+      "recall": 0.2249,
+      "mAP50": 0.1413,
+      "mAP50_95": 0.0757
+    },
+    {
+      "class": "awning-tricycle",
+      "precision": 0.1893,
+      "recall": 0.1203,
+      "mAP50": 0.0614,
+      "mAP50_95": 0.0418
+    },
+    {
+      "class": "bus",
+      "precision": 0.4891,
+      "recall": 0.3227,
+      "mAP50": 0.3329,
+      "mAP50_95": 0.2248
+    },
+    {
+      "class": "motor",
+      "precision": 0.4446,
+      "recall": 0.3479,
+      "mAP50": 0.3147,
+      "mAP50_95": 0.1211
+    }
+  ],
+  "model": "yolo11s.pt",
+  "epochs": 50,
+  "train_overrides": {},
+  "epochs_completed": 50,
+  "batch": 16,
+  "fraction": 1.0,
+  "seed": 1,
+  "train_time_min": 54.2,
+  "train_dir": "runs/B_10_seed1"
+}

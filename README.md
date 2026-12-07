@@ -10,7 +10,7 @@ Soru: *Gerçek VisDrone verisine sentetik araç görüntüleri eklemek, aynı Vi
 
 🎬 **Tanıtım videosu (~1 dk, Türkçe seslendirmeli):** [`assets/tanitim.mp4`](assets/tanitim.mp4). `make_video.py` ile üretilir; sahneler arası zoom/çözülme/itme geçişleri vardır. Seslendirme, `GEMINI_API_KEY` tanımlıysa Google AI Studio'nun Gemini TTS modeliyle, değilse Windows'un Türkçe TTS sesiyle (`tts_tr.ps1`) yapılır, arka plan müziği betiğin içinde sentezlenir (telifsiz); videodaki tüm sayılar `results/*/metrics.json` ve `summary.json`'dan okunur. Karşılaştırma sahnesindeki gerçek kare VisDrone2019-DET val'den alınmıştır.
 
-> **Kısa sonuç (ölçülen):** Bu kurulumda sentetik veri VisDrone val başarısını **artırmadı**. Tam veride fark gürültü düzeyinde: mAP50 0,373 → 0,367 (10 sınıf), araç mAP50 0,519 → 0,521. Az veride (%10) gerçek+sentetik karışımı hafifçe **düşürdü**: 0,274 → 0,265 (10 sınıf), araç mAP50 0,406 → 0,388. Sentetikle ön eğitip gerçek %10 ile ince ayar yapmak (C_10) yalnızca gerçek %10 ile eğitilen modele (A_10) yaklaştı ama geçemedi: 0,268 (10 sınıf), araç mAP50 0,401. Yalnızca sentetikle eğitilen model VisDrone'da mAP50 0,035 aldı. Bu, alan farkının (domain gap) büyük olduğunu gösteriyor. Ayrıntılar ve olası nedenler [3. bölümde](#3-sonuçlar-ölçülen).
+> **Kısa sonuç (ölçülen):** Bu kurulumda sentetik veri VisDrone val başarısını **artırmadı**. Tam veride fark gürültü düzeyinde: mAP50 0,373 → 0,367 (10 sınıf), araç mAP50 0,519 → 0,521. Az veride (%10) gerçek+sentetik karışımı hafifçe **düşürdü**; 3 seed ortalamasıyla 0,275 ± 0,002 → 0,265 ± 0,0004 (10 sınıf mAP50), araç mAP50 0,400 → 0,388. Üç seed'in hepsinde B_10, A_10'un altında kaldı, yani düşüş eğitim rastgeleliğinden büyük. Sentetikle ön eğitip gerçek %10 ile ince ayar yapmak (C_10) yalnızca gerçek %10 ile eğitilen modele (A_10) yaklaştı ama geçemedi: 0,268 (10 sınıf), araç mAP50 0,401. Yalnızca sentetikle eğitilen model VisDrone'da mAP50 0,035 aldı. Bu, alan farkının (domain gap) büyük olduğunu gösteriyor. Ayrıntılar ve olası nedenler [3. bölümde](#3-sonuçlar-ölçülen).
 
 ## 1. Sentetik veri üretimi
 
@@ -75,7 +75,7 @@ Bu yüzden sonuçlar iki düzeyde raporlanır: **10 sınıfın tamamı** ve **ar
 
 drone-yolo projesinin eğitim/değerlendirme kodu (`train.train_and_evaluate`) ve VisDrone verisi aynen yeniden kullanıldı; drone-yolo'nun kendi sonuçlarına dokunulmadı.
 
-**Tüm deneylerde sabit:** `yolo11s` COCO ağırlıkları (C_10 hariç), 640 px, batch 16, seed 0, optimizer `auto`, Ultralytics varsayılan veri artırma, erken durdurma kapalı (`patience=1000`). **Hepsi aynı VisDrone2019-DET val setinde (548 görüntü, 10 sınıf) ayrı bir son değerlendirmeyle ölçüldü.**
+**Tüm deneylerde sabit:** `yolo11s` COCO ağırlıkları (C_10 hariç), 640 px, batch 16, seed 0 (A_10 ve B_10 ayrıca seed 1 ve 2 ile tekrarlandı), optimizer `auto`, Ultralytics varsayılan veri artırma, erken durdurma kapalı (`patience=1000`). **Hepsi aynı VisDrone2019-DET val setinde (548 görüntü, 10 sınıf) ayrı bir son değerlendirmeyle ölçüldü.**
 
 | Deney | Eğitim verisi | Epoch |
 |---|---|---|
@@ -115,9 +115,32 @@ Sınıf bazında mAP50 (araç sınıfları):
 | C_10 | 0,712 | 0,323 | 0,229 | 0,339 |
 | S_only | 0,321 | 0,019 | 0,014 | 0,000 |
 
+### Seed tekrarları: A_10 ve B_10 (3 seed)
+
+Yukarıdaki tablo tek koşudan (seed 0). Az veri farkının eğitim rastgeleliğinden mi geldiğini görmek için A_10 ve B_10 seed 1 ve 2 ile tekrar koşuldu. **Seed yalnızca eğitim rastgeleliğini** (ağırlık başlatma, veri artırma, veri sırası) değiştirir; %10'luk gerçek alt küme her koşuda seed 0 ile seçilen aynı 647 görüntüdür. Diğer tüm ayarlar aynı (50 epoch, 640 px, batch 16, 0 işçi). Değerler `results/<deney>_seed<N>/metrics.json`; tablo `compare.py` ile `results/seeds.md`'ye üretilir.
+
+| Metrik | A_10: gerçek %10 (n=3) | B_10: gerçek %10 + sentetik (n=3) | Fark (B − A) |
+|---|---|---|---|
+| mAP50 (10 sınıf) | **0,275 ± 0,002** | 0,265 ± 0,0004 | −0,011 |
+| mAP50-95 (10 sınıf) | **0,154 ± 0,001** | 0,149 ± 0,0004 | −0,005 |
+| mAP50 (araç) | **0,400 ± 0,005** | 0,388 ± 0,002 | −0,012 |
+| mAP50-95 (araç) | **0,264 ± 0,005** | 0,258 ± 0,001 | −0,006 |
+| car mAP50 | **0,707 ± 0,001** | 0,702 ± 0,002 | −0,005 |
+| van mAP50 | **0,309 ± 0,002** | 0,302 ± 0,003 | −0,007 |
+| truck mAP50 | **0,234 ± 0,007** | 0,227 ± 0,007 | −0,008 |
+| bus mAP50 | **0,349 ± 0,013** | 0,321 ± 0,011 | −0,028 |
+
+Ortalama ± örneklem standart sapması (n−1). Seed başına 10 sınıf mAP50: A_10 0,274 / 0,277 / 0,276, B_10 0,265 / 0,265 / 0,265.
+
+- **Düşüş seed gürültüsünden büyük:** 10 sınıf mAP50'de en kötü A_10 koşusu (0,274), en iyi B_10 koşusundan (0,265) yüksek. Araç mAP50'de de aynı: en düşük A_10 0,396, en yüksek B_10 0,390. Fark (−0,011), A_10'un seed'ler arası standart sapmasının (0,0017) yaklaşık 6 katı. Yani "sentetik veri az veride hafifçe zarar verdi" sonucu tek seed'in şansı değil. Yine de yalnızca 3 seed var ve tüm koşular aynı gerçek alt kümeyi kullanıyor; farklı bir %10 alt küme ile fark değişebilir (ölçülmedi).
+- **Tek seed'deki fark abartılıydı:** seed 0'da araç mAP50 farkı −0,018, otobüs farkı −0,052 idi. 3 seed ortalamasında bunlar −0,012 ve −0,028'e iniyor. A_10'un seed 0 koşusu (araç 0,406) diğer iki seed'den (0,396, 0,397) şanslı çıkmış.
+- **En oynak sınıf otobüs** (std ≈ 0,01): val'de az örneği olan sınıflarda tek koşuya güvenmek yanıltıcı.
+
+Kapsam dışı (tekrar edilmedi): A_full/B_full (her biri 80–107 dk) ve C_10 tek seed'le kaldı; onların ±0,01'lik farkları hâlâ gürültü sayılmalı.
+
 ### Yorum
 - **Tam veri (A_full vs B_full):** 10 sınıf mAP50'de −0,006, araç ortalamasında +0,002. Tek seed ile bu büyüklükteki farklar ölçüm gürültüsü içinde kalır; "sentetik veri tam veride etkisiz" demek daha doğrudur. Otobüsteki +0,017'lik artış da sentetik veride otobüs **olmadığı** için sentetik veriye bağlanamaz.
-- **Az veri (A_10 vs B_10):** Tüm metriklerde küçük ama tutarlı düşüş (10 sınıf mAP50 −0,009, araç mAP50 −0,018). En büyük düşüş otobüste (−0,052): sentetik görüntülerde otobüs yok, bu yüzden model sentetikte otobüsü hep "arka plan" olarak öğreniyor.
+- **Az veri (A_10 vs B_10):** Tüm metriklerde küçük ama tutarlı düşüş; 3 seed ortalamasıyla 10 sınıf mAP50 −0,011, araç mAP50 −0,012 (yukarıdaki bölüm). En büyük düşüş otobüste (3 seed ortalaması −0,028): sentetik görüntülerde otobüs yok, bu yüzden model sentetikte otobüsü hep "arka plan" olarak öğreniyor.
 - **Ön eğitim (C_10):** Gerçek %10'a karışım yerine sıralı kullanım daha iyi (B_10'dan yüksek), ama A_10'u geçmiyor. car ve van'da küçük artış (+0,005, +0,013), truck ve bus'ta düşüş. Eğitim eğrisinde C_10 1. epoch'ta A_10'un gerisinde başlıyor (mAP50 0,056 vs 0,091), 50. epoch'ta yetişiyor. Yani sentetik ön eğitim, COCO ağırlıklarından daha iyi bir başlangıç noktası sağlamadı.
 - **Yalnızca sentetik (S_only):** car'da mAP50 0,321, yani gerçek araçları bir ölçüde buluyor; van/truck neredeyse sıfır. Sentetik model VisDrone'un car/van/truck sınırını öğrenemiyor (Kenney modelleri stilize, gerçek van/kamyon görünümünden uzak).
 
@@ -126,7 +149,7 @@ Sınıf bazında mAP50 (araç sınıfları):
 2. **Ölçek farkı:** 640 px girişte medyan araç boyutu sentetikte 29,8 px, VisDrone'da 18,3–21,1 px. Sentetik kutular daha büyük ve daha kare. VisDrone'un zorluğu küçük nesnelerde.
 3. **Sahne yoğunluğu ve içerik:** Sentetikte görüntü başına 18 araç var, VisDrone'da 29. İnsan, bisiklet, motosiklet, üç teker, otobüs, gerçek bina dokusu, gölge/gece sahneleri yok. Sentetik görüntülerde bu sınıfların tamamı "arka plan" olarak etiketli. Karışık eğitimde bu, gerçek görüntülerdeki aynı nesnelerle çelişen negatif sinyal üretiyor.
 4. **Oran:** %10 senaryoda 647 gerçek görüntüye 2000 sentetik eklendi (sentetik ≈ %76). Gradyanların çoğu sentetik dağılımdan geldi. Daha düşük karışım oranı (ör. %20–30) ya da sentetik görüntülerin örnekleme ağırlığının düşürülmesi denenmedi.
-5. **Tek seed:** Her deney bir kez koşuldu (seed 0). Tam veri deneyleri arasındaki ±0,01'lik farkları anlamlı saymak için birkaç seed gerekir.
+5. **Seed sayısı:** A_10 ve B_10 üç seed'le koşuldu ve fark seed gürültüsünden büyük çıktı. A_full, B_full, C_10 ve S_only tek seed'le (seed 0) kaldı; tam veri deneyleri arasındaki ±0,01'lik farkları anlamlı saymak için onlar da birkaç seed'le tekrarlanmalı.
 
 ### Neler denenebilir (ölçülmedi)
 - Gerçekçi (PBR) araç modelleri ve gerçek doku/fotoğraf tabanlı zemin (ör. ortofoto üzerine render), kamera gürültüsü/bulanıklık/JPEG artefaktı.
@@ -149,7 +172,11 @@ drone-yolo projesinin sanal ortamı ve VisDrone verisi hazır olmalı (bkz. [dro
 # 2) Deneyler (sonucu olanlar atlanır; C_10 için önce S_only gerekir)
 ..\drone-yolo\.venv\Scripts\python.exe run_experiments.py --only A_10 B_10 S_only C_10 A_full B_full --workers 0
 
-# 3) Karşılaştırma tablosu -> results/comparison.md
+# 3) Seed tekrarları (results/A_10_seed1 ... B_10_seed2; aynı %10 alt küme)
+..\drone-yolo\.venv\Scripts\python.exe run_experiments.py --only A_10 B_10 --seed 1 --workers 0
+..\drone-yolo\.venv\Scripts\python.exe run_experiments.py --only A_10 B_10 --seed 2 --workers 0
+
+# 4) Karşılaştırma tabloları -> results/comparison.md ve results/seeds.md
 ..\drone-yolo\.venv\Scripts\python.exe compare.py
 ```
 
@@ -161,7 +188,7 @@ Ortam değişkenleri: `DRONE_YOLO` (drone-yolo klasörü, varsayılan `../drone-
 | `vehicle_catalog.py` | 3B model listesi, sınıf eşlemesi, gerçek boylar |
 | `generate.py` | Blender'ı 100'lük parçalarla çağırır, özet ve önizleme üretir |
 | `run_experiments.py` | A/B/C/S deneylerini drone-yolo eğitim koduyla koşar |
-| `compare.py` | `results/*/metrics.json` → `results/comparison.md` |
+| `compare.py` | `results/*/metrics.json` → `results/comparison.md`; seed tekrarları varsa ortalama ± std → `results/seeds.md` |
 | `make_video.py` | Tanıtım videosu `assets/tanitim.mp4` (PIL + ffmpeg, seslendirme + müzik) |
 | `tts_tr.ps1` | Türkçe metni Windows OneCore sesiyle WAV'a çevirir |
 
